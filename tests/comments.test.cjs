@@ -89,3 +89,83 @@ test('aggressive level keeps significant indentation', () => {
   assertIntact(python, 'a.py', 'aggressive');
   assertIntact('a:\n    b:\n        c: 1\n', 'a.yml', 'aggressive');
 });
+
+test('a backslash before CRLF continues the string', () => {
+  for (const file of ['a.js', 'a.c']) {
+    const source = [String.raw`const s = "abc ` + '\\', '//cdn.example.com/x";', 'const g = "build/*";', '/* c */', 'const KEEP = 1;', ''].join('\r\n');
+    const out = slim(source, file);
+    assert.match(out, /\/\/cdn\.example\.com\/x";/, file);
+    assert.match(out, /const g = "build\/\*";/, file);
+    assert.match(out, /const KEEP = 1;/, file);
+  }
+});
+
+test('division is not read as a regex literal', () => {
+  const tail = " / n, u = 'a/b', v = '//cdn.example.com/x';";
+  const samples = [
+    ['const r = i++', 'a.js'],
+    ['const r = i--', 'a.js'],
+    ['const r = total!', 'a.ts'],
+    ['const r = items[0]!!', 'a.ts'],
+    ['const r = stats.new', 'a.js'],
+    ['const r = stats?.in', 'a.js'],
+    ['const r = this.#return', 'a.js'],
+    ['const r = $in', 'a.js'],
+    [`const r = total\n${' '.repeat(40)}`, 'a.js']
+  ];
+  for (const [head, file] of samples) {
+    const source = `${head}${tail}\nconst g = 'src/*';\n/* c */\nconst KEEP = 1;\n`;
+    const out = slim(source, file);
+    assert.ok(out.includes("v = '//cdn.example.com/x';"), `${head}: ${out}`);
+    assert.ok(out.includes("const g = 'src/*';"), head);
+    assert.ok(out.includes('const KEEP = 1;'), head);
+  }
+  assert.equal(slim("const r = i++ / n; // drop a/b\n", 'a.js').trimEnd(), 'const r = i++ / n;');
+});
+
+test('regex literals after prefix operators and keywords still survive', () => {
+  const samples = [
+    String.raw`const a = !/\/\//.test(s);`,
+    String.raw`const b = !!/'/.test(s), u = "//x";`,
+    String.raw`function f(s) { return!/'/.test(s) ? "//a" : "b"; }`,
+    String.raw`function* g() { yield /'/; } const u = "//x";`,
+    String.raw`const c = [.../'/.source], u = "//x";`
+  ];
+  for (const sample of samples) {
+    assertIntact(`${sample}\n`, 'a.js');
+    new vm.Script(slim(`${sample}\n`, 'a.js'));
+  }
+});
+
+test('a self-closing JSX tag after an expression is not a regex', () => {
+  const source = "const v = <A b={c} /> || <D e='//cdn.example.com/x' />;\nconst r = <b>{used} / <i t='//x/y'>t</i></b>;\n";
+  assertIntact(source, 'a.jsx');
+});
+
+test('Rust lifetimes do not open a string', () => {
+  assertIntact('const A: &\'static str = "first\n// still string\nlast";\n', 'a.rs');
+  assertIntact('fn f<\'a>(x: &\'a str) -> &\'a str { "src/*" }\n', 'a.rs');
+  const chars = String.raw`let q = '"'; let e = '\''; let k = '\\'; let u = '\u{1F600}'; let s = '😀'; let b = b'/'; let url = "//x";` + '\n';
+  assertIntact(chars, 'a.rs');
+  assert.equal(slim("fn f(x: &'static str) {} // drop\n", 'a.rs').trimEnd(), "fn f(x: &'static str) {}");
+});
+
+test('.mts and .cts are treated as TypeScript', () => {
+  for (const file of ['a.mts', 'a.cts']) {
+    assert.equal(slim('const a = 1; // drop\n', file).trimEnd(), 'const a = 1;', file);
+  }
+});
+
+test('pathological input stays fast', () => {
+  const cases = [
+    ['=/['.repeat(34000), 'a.js'],
+    [`a${' '.repeat(100000)}b`, 'a.vue'],
+    [`a${' '.repeat(100000)}b`, 'a.js']
+  ];
+  for (const [source, file] of cases) {
+    const started = process.hrtime.bigint();
+    slim(source, file);
+    const ms = Number(process.hrtime.bigint() - started) / 1e6;
+    assert.ok(ms < 2500, `${file}: ${ms.toFixed(0)} ms`);
+  }
+});

@@ -34,7 +34,12 @@ Compresses files, project directories, JSON payloads, logs, CSVs, and Markdown *
 
 **Code safety rule:** when in doubt, text is kept. Comments are stripped only from C-style languages (JS/TS, Go, Rust, Java, Kotlin, C#, C/C++, Swift, PHP). In Python, Ruby, shell, PowerShell, SQL, YAML and TOML nothing is treated as a comment, because `//` and `/*` are real code there (floor division, URLs, globs). When the language is unknown (`text --format code`, `slim_text`), only comments that start a line are removed. The `aggressive` level is lossy by design (code skeleton), so read the original file before editing it.
 
-> **PT-BR:** na dúvida, o texto é preservado. Comentários só são removidos em linguagens de sintaxe C; o nível `aggressive` perde conteúdo de propósito.
+**Known limitations:** comment removal is a lightweight heuristic, not a language parser, so check the original file before relying on compressed code. Known cases:
+
+- **Can delete code:** a JavaScript regex right after `)` that contains `/*`; JSX text containing `//`; `/*` inside a PHP `#` comment; `//` after a C# verbatim string ending in `\`; unlabeled shell input (unknown language) with a line starting with `/*`.
+- **`aggressive`:** files longer than 40 lines are reduced to a signature skeleton that drops bodies and indentation, including in Python.
+
+> **PT-BR:** na dúvida, o texto é preservado. Comentários só são removidos em linguagens de sintaxe C; o nível `aggressive` perde conteúdo de propósito. A remoção usa regras simples, não um analisador da linguagem: há casos conhecidos (listados acima) que ainda apagam código.
 
 ---
 
