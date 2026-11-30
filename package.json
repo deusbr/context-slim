@@ -1,6 +1,6 @@
 {
   "name": "context-slim",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Zero-dependency universal token-saving compressor (CLI + ultra-lean MCP server + portable SKILL.md) for Codex, Gemini CLI, Claude Code/Desktop, Cursor, and OpenBot — with hybrid rtk/repomix support.",
   "main": "index.cjs",
   "bin": {
@@ -8,8 +8,8 @@
     "context-slim-mcp": "./bin/mcp-server.cjs"
   },
   "scripts": {
-    "check": "node --check index.cjs && node --check bin/context-slim.cjs && node --check bin/mcp-server.cjs && node --check lib/tokenizer.cjs && node --check lib/adapters.cjs && node --check lib/compressors.cjs && node --check lib/installers.cjs && node --check tests/context-slim.test.cjs",
-    "test": "node --test tests/context-slim.test.cjs"
+    "check": "node --check index.cjs && node --check bin/context-slim.cjs && node --check bin/mcp-server.cjs && node --check lib/tokenizer.cjs && node --check lib/adapters.cjs && node --check lib/compressors.cjs && node --check lib/installers.cjs && node --check tests/context-slim.test.cjs && node --check tests/comments.test.cjs",
+    "test": "node --test tests/context-slim.test.cjs tests/comments.test.cjs"
   },
   "keywords": [
     "tokens",

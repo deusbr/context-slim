@@ -26,11 +26,15 @@ Compresses files, project directories, JSON payloads, logs, CSVs, and Markdown *
 
 | Format | `balanced` (Default) | `aggressive` / Budgeted |
 | :--- | :--- | :--- |
-| **Code** (`.js`, `.ts`, `.py`, `.go`, `.rs`, etc.) | Strips comments while preserving string literals; collapses redundant blank lines | Extracts structural exports, classes, functions & imports skeleton |
+| **Code** (`.js`, `.ts`, `.py`, `.go`, `.rs`, etc.) | Strips `//` and `/* */` comments in C-style languages only; collapses redundant blank lines | Extracts structural exports, classes, functions & imports skeleton |
 | **JSON / JSONL** | Compacts whitespace, replaces huge base64/data blobs, caps long arrays (`<= 3` items + count) | Tighter depth/array caps or delegates to `rtk json --keys-only` when available |
 | **Logs & Stacktraces** | Strips ANSI codes, collapses consecutive repeats (`[repeated Nx]`), keeps errors/warnings ±2 context lines | Tighter head/tail + ±1 context around errors/warnings |
 | **CSV / TSV** | Keeps header + sample head/tail rows with omitted row count | Compact head/tail preview |
 | **Directories** | Uses `repomix --compress` (if available) or built-in recursive walker skipping `node_modules`/`.git`/binaries | Enforces `--max-tokens N` budget cleanly across the pack |
+
+**Code safety rule:** when in doubt, text is kept. Comments are stripped only from C-style languages (JS/TS, Go, Rust, Java, Kotlin, C#, C/C++, Swift, PHP). In Python, Ruby, shell, PowerShell, SQL, YAML and TOML nothing is treated as a comment, because `//` and `/*` are real code there (floor division, URLs, globs). When the language is unknown (`text --format code`, `slim_text`), only comments that start a line are removed. The `aggressive` level is lossy by design (code skeleton), so read the original file before editing it.
+
+> **PT-BR:** na dúvida, o texto é preservado. Comentários só são removidos em linguagens de sintaxe C; o nível `aggressive` perde conteúdo de propósito.
 
 ---
 
