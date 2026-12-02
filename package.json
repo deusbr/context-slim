@@ -1,6 +1,6 @@
 {
   "name": "context-slim",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Zero-dependency universal token-saving compressor (CLI + ultra-lean MCP server + portable SKILL.md) for Codex, Gemini CLI, Claude Code/Desktop, Cursor, and OpenBot — with hybrid rtk/repomix support.",
   "main": "index.cjs",
   "bin": {

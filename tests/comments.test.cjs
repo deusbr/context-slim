@@ -111,6 +111,10 @@ test('division is not read as a regex literal', () => {
     ['const r = stats?.in', 'a.js'],
     ['const r = this.#return', 'a.js'],
     ['const r = $in', 'a.js'],
+    ['const r = stats.\nnew', 'a.js'],
+    ['const r = maçãin', 'a.js'],
+    ["const r = 'x'!", 'a.ts'],
+    ['const r = total !', 'a.ts'],
     [`const r = total\n${' '.repeat(40)}`, 'a.js']
   ];
   for (const [head, file] of samples) {
@@ -128,8 +132,11 @@ test('regex literals after prefix operators and keywords still survive', () => {
     String.raw`const a = !/\/\//.test(s);`,
     String.raw`const b = !!/'/.test(s), u = "//x";`,
     String.raw`function f(s) { return!/'/.test(s) ? "//a" : "b"; }`,
+    String.raw`function f2(s) { return ! /'/.test(s) ? "//a" : "b"; }`,
     String.raw`function* g() { yield /'/; } const u = "//x";`,
-    String.raw`const c = [.../'/.source], u = "//x";`
+    String.raw`const c = [.../'/.source], u = "//x";`,
+    String.raw`async function h(xs) { return [...await /'/.source]; }`,
+    String.raw`async function h2() { return [...` + '\n' + String.raw`await /'/.source]; }`
   ];
   for (const sample of samples) {
     assertIntact(`${sample}\n`, 'a.js');
@@ -137,9 +144,22 @@ test('regex literals after prefix operators and keywords still survive', () => {
   }
 });
 
-test('a self-closing JSX tag after an expression is not a regex', () => {
+test('a self-closing JSX tag or expression division after an expression is not a regex', () => {
   const source = "const v = <A b={c} /> || <D e='//cdn.example.com/x' />;\nconst r = <b>{used} / <i t='//x/y'>t</i></b>;\n";
   assertIntact(source, 'a.jsx');
+  const jsxDiv = [
+    'const e = <p>{n}/{max} <img src="/a.png" /> <input accept="image/*" /></p>;',
+    'const KEEP = 1;',
+    '/* c */',
+    ''
+  ].join('\n');
+  const out = slim(jsxDiv, 'a.jsx');
+  assert.match(out, /accept="image\/\*"/);
+  assert.match(out, /const KEEP = 1;/);
+  assert.doesNotMatch(out, /\/\* c \*\//);
+
+  const jsxAlt = '<p>{done}/{total} <img src="/a.png" alt="see //docs" /></p>;\nconst KEEP = 1;\n';
+  assertIntact(jsxAlt, 'a.jsx');
 });
 
 test('Rust lifetimes do not open a string', () => {

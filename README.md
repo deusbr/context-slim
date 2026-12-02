@@ -36,7 +36,7 @@ Compresses files, project directories, JSON payloads, logs, CSVs, and Markdown *
 
 **Known limitations:** comment removal is a lightweight heuristic, not a language parser, so check the original file before relying on compressed code. Known cases:
 
-- **Can delete code:** a JavaScript regex right after `)` that contains `/*`; JSX text containing `//`; `/*` inside a PHP `#` comment; `//` after a C# verbatim string ending in `\`; unlabeled shell input (unknown language) with a line starting with `/*`.
+- **Can delete code:** a JavaScript regex right after `)` that contains `/*` (or right after `}/{` if a regex starts with `{`); JSX text containing `//`; `/*` inside a PHP `#` comment; `//` after a C# verbatim string ending in `\`; unlabeled shell input (unknown language) with a line starting with `/*`; or dividing by an identifier named `of` or `await` (`r = await / n`) before a string with `//` or `/*` on the same line.
 - **`aggressive`:** files longer than 40 lines are reduced to a signature skeleton that drops bodies and indentation, including in Python.
 
 > **PT-BR:** na dúvida, o texto é preservado. Comentários só são removidos em linguagens de sintaxe C; o nível `aggressive` perde conteúdo de propósito. A remoção usa regras simples, não um analisador da linguagem: há casos conhecidos (listados acima) que ainda apagam código.
