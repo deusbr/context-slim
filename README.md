@@ -7,7 +7,7 @@
 [![Node.js >= 18](https://img.shields.io/badge/node-%3E%3D18.0.0-339933?logo=node.js&logoColor=white)](package.json)
 [![Zero Dependencies](https://img.shields.io/badge/dependencies-0-brightgreen.svg)](package.json)
 
-Universal, zero-dependency token-saving compressor (**CLI + Ultra-Lean `stdio` MCP Server + Portable `SKILL.md`**) designed for **Codex**, **Gemini CLI**, **Claude Code / Desktop**, **Cursor**, **OpenBot**, and web AI chats (`--copy`).
+Universal, zero-dependency token-saving compressor (**CLI + Ultra-Lean `stdio` MCP Server + Portable `SKILL.md`**) designed for **Codex**, **Gemini CLI**, **Claude Code / Desktop**, **Cursor**, **Antigravity**, **VS Code**, **OpenBot**, and web AI chats (`--copy`).
 
 Compresses files, project directories, JSON payloads, logs, CSVs, and Markdown **before** sending them to an LLM — cutting context bloat while preserving structural fidelity and enforcing `maxTokens` budgets.
 
@@ -61,14 +61,15 @@ cat app.log | node bin/context-slim.cjs text --format log --copy
 node bin/context-slim.cjs engines
 ```
 
-### 2. Install Across AI Clients (Codex, Gemini CLI, Claude, Cursor)
+### 2. Install Across AI Clients (Codex, Gemini CLI, Claude, Cursor, Antigravity, VS Code)
 
 ```bash
 node bin/context-slim.cjs install --client all
 node bin/context-slim.cjs status
+node bin/context-slim.cjs uninstall --client cursor
 ```
 
-This atomically registers the ultra-lean `context-slim` MCP server and copies `skill/SKILL.md` into your local AI clients.
+This atomically registers the ultra-lean `context-slim` MCP server (using `servers` for VS Code and `mcpServers` / TOML `[mcp_servers.context-slim]` elsewhere), refuses symlink targets, and copies `skill/SKILL.md` into supported local AI clients.
 
 ---
 

@@ -9,7 +9,12 @@ const {
   compressPath,
   auditPath
 } = require('./lib/compressors.cjs');
-const { getClientTargets, installClients, checkStatus } = require('./lib/installers.cjs');
+const {
+  getClientTargets,
+  installClients,
+  uninstallClients,
+  checkStatus
+} = require('./lib/installers.cjs');
 
 module.exports = {
   estimateTokens,
@@ -22,5 +27,6 @@ module.exports = {
   auditPath,
   getClientTargets,
   installClients,
+  uninstallClients,
   checkStatus
 };
