@@ -331,14 +331,14 @@ test('CLI respects -- before --version/--help and suppresses secret echoes in er
       encoding: 'utf8',
       stdio: ['pipe', 'pipe', 'pipe']
     });
-    assert.equal(JSON.parse(outVer).target, verFile);
+    assert.equal(fs.realpathSync(JSON.parse(outVer).target), fs.realpathSync(verFile));
 
     const outHelp = execFileSync(process.execPath, [cli, 'pack', '--json', '--', '--help'], {
       cwd: dir,
       encoding: 'utf8',
       stdio: ['pipe', 'pipe', 'pipe']
     });
-    assert.equal(JSON.parse(outHelp).target, helpFile);
+    assert.equal(fs.realpathSync(JSON.parse(outHelp).target), fs.realpathSync(helpFile));
 
     for (const badArgs of [
       ['text', '--text=hi', '--level=SECRET_VAL'],
