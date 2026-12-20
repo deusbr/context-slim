@@ -373,7 +373,7 @@ test('MCP server validates jsonrpc 2.0, request id types, and avoids echoing inv
       for (const l of lines) {
         if (!l.trim()) continue;
         responses.push(JSON.parse(l));
-        if (responses.length === 5) {
+        if (responses.length === 9) {
           clearTimeout(timer);
           resolve();
         }
@@ -385,6 +385,9 @@ test('MCP server validates jsonrpc 2.0, request id types, and avoids echoing inv
     child.stdin.write(JSON.stringify({ jsonrpc: '2.0', id: null, method: 'ping' }) + '\n');
     child.stdin.write(JSON.stringify({ jsonrpc: '2.0', id: true, method: 'ping' }) + '\n');
     child.stdin.write(JSON.stringify({ jsonrpc: '2.0', id: 2, method: 'notifications/initialized' }) + '\n');
+    for (const id of [1.5, -0.5, 0, '1.5']) {
+      child.stdin.write(JSON.stringify({ jsonrpc: '2.0', id, method: 'ping' }) + '\n');
+    }
   });
 
   child.kill();
@@ -394,6 +397,12 @@ test('MCP server validates jsonrpc 2.0, request id types, and avoids echoing inv
   assert.equal(responses[2].error.code, -32600);
   assert.equal(responses[3].error.code, -32600);
   assert.equal(responses[4].error.code, -32600);
+  for (const response of responses.slice(5, 7)) {
+    assert.equal(response.error?.code, -32600);
+    assert.equal(response.id, null);
+  }
+  assert.deepEqual(responses[7], { jsonrpc: '2.0', id: 0, result: {} });
+  assert.deepEqual(responses[8], { jsonrpc: '2.0', id: '1.5', result: {} });
 });
 
 test('vendored smol-toml matches documented SHA-256', () => {

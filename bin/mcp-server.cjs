@@ -134,7 +134,7 @@ function handleToolCall(name, args) {
 }
 
 function isValidRequestId(id) {
-  return typeof id === 'string' || (typeof id === 'number' && Number.isFinite(id));
+  return typeof id === 'string' || Number.isInteger(id);
 }
 
 function handleMessage(msg) {
