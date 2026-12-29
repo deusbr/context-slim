@@ -175,7 +175,8 @@ async function main() {
 
   const level = flags.level === undefined ? 'balanced' : flags.level;
   const mode = flags.mode === undefined ? 'auto' : flags.mode;
-  const maxTokens = flags['max-tokens'] !== undefined ? Number(flags['max-tokens']) : 0;
+  const rawBudget = flags['max-tokens'];
+  const maxTokens = rawBudget === undefined ? 0 : Number(rawBudget);
 
   if (!VALID_LEVELS.has(level)) {
     throw new Error('Invalid --level. Expected light, balanced, or aggressive.');
@@ -186,8 +187,8 @@ async function main() {
   if (flags.format !== undefined && !VALID_FORMATS.has(flags.format)) {
     throw new Error('Invalid --format. Expected auto, code, json, log, csv, markdown, or text.');
   }
-  if (flags['max-tokens'] !== undefined && (!Number.isInteger(maxTokens) || maxTokens < 0)) {
-    throw new Error('Invalid --max-tokens. Expected a non-negative integer (0 disables the limit).');
+  if (rawBudget !== undefined && (!/^\d+$/.test(rawBudget) || !Number.isSafeInteger(maxTokens))) {
+    throw new Error('--max-tokens requires a non-negative integer (0 disables the limit).');
   }
 
   let clientList;
