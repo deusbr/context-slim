@@ -7,7 +7,7 @@
 [![Node.js >= 18](https://img.shields.io/badge/node-%3E%3D18.0.0-339933?logo=node.js&logoColor=white)](package.json)
 [![Zero Dependencies](https://img.shields.io/badge/dependencies-0-brightgreen.svg)](package.json)
 
-Universal, zero-dependency token-saving compressor (**CLI + Ultra-Lean `stdio` MCP Server + Portable `SKILL.md`**) designed for **Codex**, **Gemini CLI**, **Claude Code / Desktop**, **Cursor**, **OpenBot**, and web AI chats (`--copy`).
+Universal, zero-dependency token-saving compressor (**CLI + Ultra-Lean `stdio` MCP Server + Portable `SKILL.md`**) designed for **Codex**, **Gemini CLI**, **Claude Code / Desktop**, **Cursor**, **Antigravity**, **VS Code**, **OpenBot**, and web AI chats (`--copy`).
 
 Compresses files, project directories, JSON payloads, logs, CSVs, and Markdown **before** sending them to an LLM — cutting context bloat while preserving structural fidelity and enforcing `maxTokens` budgets.
 
@@ -26,11 +26,20 @@ Compresses files, project directories, JSON payloads, logs, CSVs, and Markdown *
 
 | Format | `balanced` (Default) | `aggressive` / Budgeted |
 | :--- | :--- | :--- |
-| **Code** (`.js`, `.ts`, `.py`, `.go`, `.rs`, etc.) | Strips comments while preserving string literals; collapses redundant blank lines | Extracts structural exports, classes, functions & imports skeleton |
+| **Code** (`.js`, `.ts`, `.py`, `.go`, `.rs`, etc.) | Strips `//` and `/* */` comments in C-style languages only; collapses redundant blank lines | Extracts structural exports, classes, functions & imports skeleton |
 | **JSON / JSONL** | Compacts whitespace, replaces huge base64/data blobs, caps long arrays (`<= 3` items + count) | Tighter depth/array caps or delegates to `rtk json --keys-only` when available |
 | **Logs & Stacktraces** | Strips ANSI codes, collapses consecutive repeats (`[repeated Nx]`), keeps errors/warnings ±2 context lines | Tighter head/tail + ±1 context around errors/warnings |
 | **CSV / TSV** | Keeps header + sample head/tail rows with omitted row count | Compact head/tail preview |
 | **Directories** | Uses `repomix --compress` (if available) or built-in recursive walker skipping `node_modules`/`.git`/binaries | Enforces `--max-tokens N` budget cleanly across the pack |
+
+**Code safety rule:** when in doubt, text is kept. Comments are stripped only from C-style languages (JS/TS, Go, Rust, Java, Kotlin, C#, C/C++, Swift, PHP). In Python, Ruby, shell, PowerShell, SQL, YAML and TOML nothing is treated as a comment, because `//` and `/*` are real code there (floor division, URLs, globs). When the language is unknown (`text --format code`, `slim_text`), only comments that start a line are removed. The `aggressive` level is lossy by design (code skeleton), so read the original file before editing it.
+
+**Known limitations:** comment removal is a lightweight heuristic, not a language parser, so check the original file before relying on compressed code. Known cases:
+
+- **Can delete code:** a JavaScript regex right after `)` that contains `/*` (or right after `}/{` if a regex starts with `{`); JSX text containing `//`; `/*` inside a PHP `#` comment; `//` after a C# verbatim string ending in `\`; unlabeled shell input (unknown language) with a line starting with `/*`; or dividing by an identifier named `of` or `await` (`r = await / n`) before a string with `//` or `/*` on the same line.
+- **`aggressive`:** files longer than 40 lines are reduced to a signature skeleton that drops bodies and indentation, including in Python.
+
+> **PT-BR:** na dúvida, o texto é preservado. Comentários só são removidos em linguagens de sintaxe C; o nível `aggressive` perde conteúdo de propósito. A remoção usa regras simples, não um analisador da linguagem: há casos conhecidos (listados acima) que ainda apagam código.
 
 ---
 
@@ -59,14 +68,15 @@ are outside the cap. The same content limit applies to MCP's `maxTokens` option.
 When truncation is necessary, an ellipsis marks the omitted text and the result
 may be a preview of structured input.
 
-### 2. Install Across AI Clients (Codex, Gemini CLI, Claude, Cursor)
+### 2. Install Across AI Clients (Codex, Gemini CLI, Claude, Cursor, Antigravity, VS Code)
 
 ```bash
 node bin/context-slim.cjs install --client all
 node bin/context-slim.cjs status
+node bin/context-slim.cjs uninstall --client cursor
 ```
 
-This atomically registers the ultra-lean `context-slim` MCP server and copies `skill/SKILL.md` into your local AI clients.
+This atomically registers the ultra-lean `context-slim` MCP server (using `servers` for VS Code and `mcpServers` / TOML `[mcp_servers.context-slim]` elsewhere), refuses symlink targets, and copies `skill/SKILL.md` into supported local AI clients.
 
 ---
 
